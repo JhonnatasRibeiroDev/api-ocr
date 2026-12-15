@@ -1,0 +1,114 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: argos
+      POSTGRES_PASSWORD: argos
+      POSTGRES_DB: argos
+    ports: ["127.0.0.1:${POSTGRES_PORT:-55432}:5432"]
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U argos -d argos"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+  redis:
+    image: redis:7.2-alpine
+    ports: ["127.0.0.1:${REDIS_PORT:-56379}:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  migrate:
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    environment: &app_env
+      DATABASE_URL: postgresql+psycopg://argos:argos@postgres:5432/argos
+      REDIS_URL: redis://redis:6379/0
+      ADMIN_API_KEY_HASHES: ${ADMIN_API_KEY_HASHES:-}
+      PORTAL_USER_AGENT: '${PORTAL_USER_AGENT:-ArgosBot/0.1 (+mailto:jhonnatas.ribeiro@heydev.com.br)}'
+      METRICS_ALLOWED_CIDRS: ${METRICS_ALLOWED_CIDRS:-["127.0.0.0/8","::1/128"]}
+      BRONZE_STORAGE_PATH: ${BRONZE_STORAGE_PATH:-/var/lib/argos/bronze}
+      COLLECTOR_ENABLED: ${COLLECTOR_ENABLED:-false}
+      COLLECTOR_SCHEDULE_ENABLED: ${COLLECTOR_SCHEDULE_ENABLED:-false}
+      COLLECTOR_BACKFILL_ENABLED: ${COLLECTOR_BACKFILL_ENABLED:-false}
+      COLLECTOR_RECONCILE_ENABLED: ${COLLECTOR_RECONCILE_ENABLED:-false}
+      COLLECTOR_REVALIDATE_ENABLED: ${COLLECTOR_REVALIDATE_ENABLED:-false}
+      COLLECTOR_BACKFILL_PAGE_SIZE: ${COLLECTOR_BACKFILL_PAGE_SIZE:-500}
+      COLLECTOR_BACKFILL_BATCH_SIZE: ${COLLECTOR_BACKFILL_BATCH_SIZE:-50}
+    depends_on:
+      postgres: {condition: service_healthy}
+  api:
+    build: .
+    environment: *app_env
+    volumes: ["bronze_data:${BRONZE_STORAGE_PATH:-/var/lib/argos/bronze}"]
+    ports: ["127.0.0.1:${API_PORT:-18080}:8000"]
+    depends_on: &app_deps
+      migrate: {condition: service_completed_successfully}
+      redis: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/ready')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+  worker-collect:
+    build: .
+    command: ["celery", "-A", "app.workers.celery_app:celery_app", "worker", "--hostname=collect@%h", "-Q", "maintenance,collect", "--concurrency=1", "--loglevel=INFO"]
+    environment: *app_env
+    volumes: ["bronze_data:${BRONZE_STORAGE_PATH:-/var/lib/argos/bronze}"]
+    depends_on: *app_deps
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app:celery_app inspect ping -d collect@$$HOSTNAME --timeout 5 | grep -q pong"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+  worker-extract:
+    build: .
+    command: ["celery", "-A", "app.workers.celery_app:celery_app", "worker", "--hostname=extract@%h", "-Q", "extract", "--concurrency=1", "--loglevel=INFO"]
+    environment: *app_env
+    depends_on: *app_deps
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app:celery_app inspect ping -d extract@$$HOSTNAME --timeout 5 | grep -q pong"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+  worker-ai:
+    build: .
+    command: ["celery", "-A", "app.workers.celery_app:celery_app", "worker", "--hostname=ai@%h", "-Q", "ai", "--concurrency=1", "--loglevel=INFO"]
+    environment: *app_env
+    depends_on: *app_deps
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app:celery_app inspect ping -d ai@$$HOSTNAME --timeout 5 | grep -q pong"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+  beat:
+    build: .
+    command: ["celery", "-A", "app.workers.celery_app:celery_app", "beat", "--schedule=/tmp/celerybeat-schedule", "--loglevel=INFO"]
+    environment: *app_env
+    depends_on: *app_deps
+    healthcheck:
+      test: ["CMD", "python", "-c", "import pathlib; assert b'celery' in pathlib.Path('/proc/1/cmdline').read_bytes() and b'beat' in pathlib.Path('/proc/1/cmdline').read_bytes()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+  flower:
+    image: mher/flower:2.0.1
+    profiles: ["ops"]
+    environment:
+      CELERY_BROKER_URL: redis://redis:6379/0
+      FLOWER_BASIC_AUTH: ${FLOWER_BASIC_AUTH:-}
+    command:
+      - sh
+      - -c
+      - 'test -n "$$FLOWER_BASIC_AUTH" || { echo "Defina FLOWER_BASIC_AUTH" >&2; exit 1; }; exec celery --broker=redis://redis:6379/0 flower --port=5555'
+    ports: ["127.0.0.1:${FLOWER_PORT:-15555}:5555"]
+    depends_on:
+      redis: {condition: service_healthy}
+volumes:
+  postgres_data:
+  bronze_data:

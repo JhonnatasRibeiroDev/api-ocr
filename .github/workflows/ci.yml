@@ -1,0 +1,44 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: argos
+          POSTGRES_PASSWORD: argos
+          POSTGRES_DB: argos
+        ports: ["55432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U argos -d argos"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7.2-alpine
+        ports: ["56379:6379"]
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install poetry
+      - run: poetry install --no-interaction
+      - run: poetry run ruff check app alembic tests scripts
+      - run: poetry run ruff format --check app alembic tests scripts
+      - run: poetry run mypy app
+      - run: poetry run lint-imports --no-cache
+      - run: poetry run alembic upgrade head && poetry run alembic check
+      - run: poetry run pytest --cov=app --cov-report=term-missing --cov-fail-under=80
+        env:
+          ARGOS_INTEGRATION_TESTS: "1"
+          ARGOS_DOCKER_TESTS: "1"
+      - run: poetry run pip-audit -r requirements.txt
+      - run: poetry run python scripts/check_licenses.py
+      - run: docker run --rm -i hadolint/hadolint:latest < Dockerfile
+      - run: docker build -t argos-api:ci .

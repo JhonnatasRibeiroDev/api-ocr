@@ -1,0 +1,11 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: argos-api
+  title: Argos API
+  description: API de transparência do Argos
+  tags: [python, fastapi, api]
+spec:
+  type: service
+  lifecycle: experimental
+  owner: group:heydev
