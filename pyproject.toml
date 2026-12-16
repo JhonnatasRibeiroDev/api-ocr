@@ -40,7 +40,7 @@ dev = [
 ]
 ocr = [
     "onnxruntime-gpu==1.23.2",
-    "opencv-python-headless==4.10.0.84",
+    "opencv-python-headless==5.1.0.95",
     "rapidocr==3.10.1",
 ]
 
