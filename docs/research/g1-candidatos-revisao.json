@@ -1,0 +1,2664 @@
+{
+  "candidate_count": 30,
+  "candidate_page_reference_count": 43,
+  "candidate_set_composition_not_frequency": {
+    "by_month": {
+      "2013-01": 1,
+      "2013-03": 1,
+      "2013-05": 1,
+      "2013-06": 1,
+      "2013-07": 1,
+      "2013-08": 1,
+      "2013-09": 1,
+      "2013-10": 1,
+      "2013-11": 1,
+      "2014-08": 1,
+      "2015-04": 1,
+      "2016-05": 1,
+      "2017-05": 1,
+      "2020-08": 1,
+      "2021-07": 1,
+      "2022-06": 1,
+      "2023-01": 1,
+      "2024-05": 1,
+      "2025-10": 1,
+      "2026-05": 1,
+      "2026-11": 4,
+      "2026-12": 6
+    },
+    "by_size_tertile": {
+      "large": 7,
+      "medium": 13,
+      "small": 10
+    },
+    "by_year": {
+      "2013": 9,
+      "2014": 1,
+      "2015": 1,
+      "2016": 1,
+      "2017": 1,
+      "2020": 1,
+      "2021": 1,
+      "2022": 1,
+      "2023": 1,
+      "2024": 1,
+      "2025": 1,
+      "2026": 11
+    },
+    "editions_by_candidate_type_suggestion": {
+      "administrative_act": 10,
+      "appointment": 4,
+      "contract_amendment": 2,
+      "contract_extract": 1,
+      "contract_increase": 1,
+      "dismissal": 8,
+      "legislative_decree": 5,
+      "procurement_notice": 4
+    }
+  },
+  "candidate_shortfall_editions": 0,
+  "candidates": [
+    {
+      "candidate_id": "g1-edition-0001",
+      "candidate_type_suggestions": {
+        "codes": [
+          "administrative_act",
+          "dismissal"
+        ],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2026:237:2026-12-15:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "237",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "dismissal"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 11,
+          "pdf_sha256": "e07f6c1ec10cb8e54db63bcdc4d675b674431b3d253781312afeb3d462229610",
+          "reference_role": "entry_point"
+        },
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "administrative_act"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 2,
+          "pdf_sha256": "e07f6c1ec10cb8e54db63bcdc4d675b674431b3d253781312afeb3d462229610",
+          "reference_role": "additional"
+        }
+      ],
+      "publication_date": "2026-12-15",
+      "selection_strata": {
+        "edition_page_count": 13,
+        "month": "2026-12",
+        "size_tertile": "large",
+        "year": 2026
+      },
+      "source": "alepi",
+      "year": 2026
+    },
+    {
+      "candidate_id": "g1-edition-0002",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2013:022:2013-01-31:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "022",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 1,
+          "pdf_sha256": "04f687d660fb548c756010aac61fb98d31635a094840e6e430a3d85f782f0cc2",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2013-01-31",
+      "selection_strata": {
+        "edition_page_count": 1,
+        "month": "2013-01",
+        "size_tertile": "small",
+        "year": 2013
+      },
+      "source": "alepi",
+      "year": 2013
+    },
+    {
+      "candidate_id": "g1-edition-0003",
+      "candidate_type_suggestions": {
+        "codes": [
+          "administrative_act"
+        ],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2026:224:2026-11-25:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "224",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "administrative_act"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 2,
+          "pdf_sha256": "6bea7d4f00111c78a7f934242ec5e9dad2faafb52cb941eca003933f738c153e",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2026-11-25",
+      "selection_strata": {
+        "edition_page_count": 12,
+        "month": "2026-11",
+        "size_tertile": "medium",
+        "year": 2026
+      },
+      "source": "alepi",
+      "year": 2026
+    },
+    {
+      "candidate_id": "g1-edition-0004",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2013:192:2013-10-07:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "192",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 14,
+          "pdf_sha256": "9e05a1586d4c7276065d67da2d5213d1a3a21ff71bb1170248e6f4b3fe54ae16",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2013-10-07",
+      "selection_strata": {
+        "edition_page_count": 16,
+        "month": "2013-10",
+        "size_tertile": "large",
+        "year": 2013
+      },
+      "source": "alepi",
+      "year": 2013
+    },
+    {
+      "candidate_id": "g1-edition-0005",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2013:143:2013-07-29:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "143",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 1,
+          "pdf_sha256": "6c786b16d9c301685c4acc47a073f4ec6a1b67e641dbfc40af9bb7629c061347",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2013-07-29",
+      "selection_strata": {
+        "edition_page_count": 5,
+        "month": "2013-07",
+        "size_tertile": "small",
+        "year": 2013
+      },
+      "source": "alepi",
+      "year": 2013
+    },
+    {
+      "candidate_id": "g1-edition-0006",
+      "candidate_type_suggestions": {
+        "codes": [
+          "contract_amendment",
+          "contract_extract",
+          "contract_increase",
+          "procurement_notice"
+        ],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2026:229:2026-12-02:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "229",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "contract_amendment",
+              "contract_increase",
+              "procurement_notice"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 2,
+          "pdf_sha256": "e64c49bd6e19240735b5ea4567839d1dd236574f8831d277dcdcdb210a61a5e8",
+          "reference_role": "entry_point"
+        },
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "contract_extract",
+              "contract_increase",
+              "procurement_notice"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 4,
+          "pdf_sha256": "e64c49bd6e19240735b5ea4567839d1dd236574f8831d277dcdcdb210a61a5e8",
+          "reference_role": "additional"
+        }
+      ],
+      "publication_date": "2026-12-02",
+      "selection_strata": {
+        "edition_page_count": 11,
+        "month": "2026-12",
+        "size_tertile": "medium",
+        "year": 2026
+      },
+      "source": "alepi",
+      "year": 2026
+    },
+    {
+      "candidate_id": "g1-edition-0007",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2013:180:2013-09-19:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "180",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 2,
+          "pdf_sha256": "43d8d1bbcc69b84ac1b64d70c0537369791f3c5769a393f339e34829e9399872",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2013-09-19",
+      "selection_strata": {
+        "edition_page_count": 2,
+        "month": "2013-09",
+        "size_tertile": "small",
+        "year": 2013
+      },
+      "source": "alepi",
+      "year": 2013
+    },
+    {
+      "candidate_id": "g1-edition-0008",
+      "candidate_type_suggestions": {
+        "codes": [
+          "administrative_act",
+          "appointment",
+          "dismissal",
+          "legislative_decree"
+        ],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2026:227:2026-11-30:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "227",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "appointment",
+              "administrative_act"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 9,
+          "pdf_sha256": "35b7e2444a762b924e6826ec3aaf8b86558b3c45772fa9b4d1a6b57cc83abc8f",
+          "reference_role": "entry_point"
+        },
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "legislative_decree"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 2,
+          "pdf_sha256": "35b7e2444a762b924e6826ec3aaf8b86558b3c45772fa9b4d1a6b57cc83abc8f",
+          "reference_role": "additional"
+        },
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "dismissal",
+              "administrative_act"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 8,
+          "pdf_sha256": "35b7e2444a762b924e6826ec3aaf8b86558b3c45772fa9b4d1a6b57cc83abc8f",
+          "reference_role": "additional"
+        }
+      ],
+      "publication_date": "2026-11-30",
+      "selection_strata": {
+        "edition_page_count": 9,
+        "month": "2026-11",
+        "size_tertile": "medium",
+        "year": 2026
+      },
+      "source": "alepi",
+      "year": 2026
+    },
+    {
+      "candidate_id": "g1-edition-0009",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2013:087:2013-05-09:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "087",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 6,
+          "pdf_sha256": "62bb571372b861d88ef076db9c63cd1feff30bdda2fadb7d1a9602b926d90008",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2013-05-09",
+      "selection_strata": {
+        "edition_page_count": 14,
+        "month": "2013-05",
+        "size_tertile": "large",
+        "year": 2013
+      },
+      "source": "alepi",
+      "year": 2013
+    },
+    {
+      "candidate_id": "g1-edition-0010",
+      "candidate_type_suggestions": {
+        "codes": [
+          "contract_amendment",
+          "procurement_notice"
+        ],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2026:226:2026-11-27:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "226",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "contract_amendment",
+              "procurement_notice"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 2,
+          "pdf_sha256": "f20d5518eb50b64cb613fea9929d60694f4ae6a591ee86788637994b49ad52fb",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2026-11-27",
+      "selection_strata": {
+        "edition_page_count": 2,
+        "month": "2026-11",
+        "size_tertile": "small",
+        "year": 2026
+      },
+      "source": "alepi",
+      "year": 2026
+    },
+    {
+      "candidate_id": "g1-edition-0011",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2013:216:2013-11-11:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "216",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 9,
+          "pdf_sha256": "2ec4e65a3ec482fa082698451c32dc6798987383fe49c5d696b11d01ce38d105",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2013-11-11",
+      "selection_strata": {
+        "edition_page_count": 17,
+        "month": "2013-11",
+        "size_tertile": "large",
+        "year": 2013
+      },
+      "source": "alepi",
+      "year": 2013
+    },
+    {
+      "candidate_id": "g1-edition-0012",
+      "candidate_type_suggestions": {
+        "codes": [
+          "administrative_act",
+          "appointment",
+          "dismissal"
+        ],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2026:236:2026-12-14:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "236",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "dismissal",
+              "administrative_act"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 8,
+          "pdf_sha256": "4021d2608008ee811429e12b7bea566d4464e659101f673ac680edb09fc2f26a",
+          "reference_role": "entry_point"
+        },
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "appointment",
+              "administrative_act"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 7,
+          "pdf_sha256": "4021d2608008ee811429e12b7bea566d4464e659101f673ac680edb09fc2f26a",
+          "reference_role": "additional"
+        }
+      ],
+      "publication_date": "2026-12-14",
+      "selection_strata": {
+        "edition_page_count": 11,
+        "month": "2026-12",
+        "size_tertile": "medium",
+        "year": 2026
+      },
+      "source": "alepi",
+      "year": 2026
+    },
+    {
+      "candidate_id": "g1-edition-0013",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2013:155:2013-08-14:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "155",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 1,
+          "pdf_sha256": "431998d21fe80258214846256b983f43ac9afd0dab493b475be2a6657a0285e0",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2013-08-14",
+      "selection_strata": {
+        "edition_page_count": 3,
+        "month": "2013-08",
+        "size_tertile": "small",
+        "year": 2013
+      },
+      "source": "alepi",
+      "year": 2013
+    },
+    {
+      "candidate_id": "g1-edition-0014",
+      "candidate_type_suggestions": {
+        "codes": [
+          "administrative_act",
+          "dismissal",
+          "legislative_decree"
+        ],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2026:231:2026-12-04:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "231",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "dismissal"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 11,
+          "pdf_sha256": "10e450d4aea99f7a9fa5c247c406c8af446e7f6465cce117ac8103b4a21e48e6",
+          "reference_role": "entry_point"
+        },
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "administrative_act"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 2,
+          "pdf_sha256": "10e450d4aea99f7a9fa5c247c406c8af446e7f6465cce117ac8103b4a21e48e6",
+          "reference_role": "additional"
+        },
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "legislative_decree"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 15,
+          "pdf_sha256": "10e450d4aea99f7a9fa5c247c406c8af446e7f6465cce117ac8103b4a21e48e6",
+          "reference_role": "additional"
+        }
+      ],
+      "publication_date": "2026-12-04",
+      "selection_strata": {
+        "edition_page_count": 15,
+        "month": "2026-12",
+        "size_tertile": "large",
+        "year": 2026
+      },
+      "source": "alepi",
+      "year": 2026
+    },
+    {
+      "candidate_id": "g1-edition-0015",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2013:115:2013-06-19:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "115",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 9,
+          "pdf_sha256": "9afbbeac3accad91b9039c030300a208077ba82de1a9f5b8cbe24da33477f2e4",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2013-06-19",
+      "selection_strata": {
+        "edition_page_count": 11,
+        "month": "2013-06",
+        "size_tertile": "medium",
+        "year": 2013
+      },
+      "source": "alepi",
+      "year": 2013
+    },
+    {
+      "candidate_id": "g1-edition-0016",
+      "candidate_type_suggestions": {
+        "codes": [
+          "administrative_act",
+          "appointment",
+          "dismissal",
+          "legislative_decree"
+        ],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2026:225:2026-11-26:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "225",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "appointment",
+              "administrative_act"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 38,
+          "pdf_sha256": "26e60f785e288adff265009e9729fff1b1c2748b35650c50e237be6fa3347f4e",
+          "reference_role": "entry_point"
+        },
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "dismissal",
+              "administrative_act"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 37,
+          "pdf_sha256": "26e60f785e288adff265009e9729fff1b1c2748b35650c50e237be6fa3347f4e",
+          "reference_role": "additional"
+        },
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "legislative_decree"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 2,
+          "pdf_sha256": "26e60f785e288adff265009e9729fff1b1c2748b35650c50e237be6fa3347f4e",
+          "reference_role": "additional"
+        }
+      ],
+      "publication_date": "2026-11-26",
+      "selection_strata": {
+        "edition_page_count": 43,
+        "month": "2026-11",
+        "size_tertile": "large",
+        "year": 2026
+      },
+      "source": "alepi",
+      "year": 2026
+    },
+    {
+      "candidate_id": "g1-edition-0017",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2013:053:2013-03-20:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "053",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 1,
+          "pdf_sha256": "a96683e1aa6a06a529f42782dacf9ab3f2f1551ac16d920bb3af43c38b582ab5",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2013-03-20",
+      "selection_strata": {
+        "edition_page_count": 4,
+        "month": "2013-03",
+        "size_tertile": "small",
+        "year": 2013
+      },
+      "source": "alepi",
+      "year": 2013
+    },
+    {
+      "candidate_id": "g1-edition-0018",
+      "candidate_type_suggestions": {
+        "codes": [
+          "administrative_act",
+          "appointment",
+          "dismissal"
+        ],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2026:233:2026-12-09:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "233",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "dismissal",
+              "administrative_act"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 4,
+          "pdf_sha256": "a997c54be5f4fe033a1487d070dcca3c1f181a0d64e15b0201357903c4cbf81c",
+          "reference_role": "entry_point"
+        },
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "appointment",
+              "administrative_act"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 7,
+          "pdf_sha256": "a997c54be5f4fe033a1487d070dcca3c1f181a0d64e15b0201357903c4cbf81c",
+          "reference_role": "additional"
+        }
+      ],
+      "publication_date": "2026-12-09",
+      "selection_strata": {
+        "edition_page_count": 7,
+        "month": "2026-12",
+        "size_tertile": "medium",
+        "year": 2026
+      },
+      "source": "alepi",
+      "year": 2026
+    },
+    {
+      "candidate_id": "g1-edition-0019",
+      "candidate_type_suggestions": {
+        "codes": [
+          "administrative_act",
+          "dismissal",
+          "legislative_decree"
+        ],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2026:234:2026-12-10:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "234",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "dismissal",
+              "administrative_act"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 5,
+          "pdf_sha256": "d6c45551c5062a00fd3bfecf1d660e3ed98eb9df568cb89edd6b8700a8a27d90",
+          "reference_role": "entry_point"
+        },
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "legislative_decree"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 2,
+          "pdf_sha256": "d6c45551c5062a00fd3bfecf1d660e3ed98eb9df568cb89edd6b8700a8a27d90",
+          "reference_role": "additional"
+        }
+      ],
+      "publication_date": "2026-12-10",
+      "selection_strata": {
+        "edition_page_count": 6,
+        "month": "2026-12",
+        "size_tertile": "small",
+        "year": 2026
+      },
+      "source": "alepi",
+      "year": 2026
+    },
+    {
+      "candidate_id": "g1-edition-0020",
+      "candidate_type_suggestions": {
+        "codes": [
+          "administrative_act",
+          "legislative_decree"
+        ],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2025:189:2025-10-07:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "189",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "legislative_decree"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 2,
+          "pdf_sha256": "ff0a7389e08eb736c2826481fd861373ed6d41ae0937a8cec376a3a29faa3663",
+          "reference_role": "entry_point"
+        },
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "administrative_act"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 3,
+          "pdf_sha256": "ff0a7389e08eb736c2826481fd861373ed6d41ae0937a8cec376a3a29faa3663",
+          "reference_role": "additional"
+        }
+      ],
+      "publication_date": "2025-10-07",
+      "selection_strata": {
+        "edition_page_count": 9,
+        "month": "2025-10",
+        "size_tertile": "large",
+        "year": 2025
+      },
+      "source": "alepi",
+      "year": 2025
+    },
+    {
+      "candidate_id": "g1-edition-0021",
+      "candidate_type_suggestions": {
+        "codes": [
+          "procurement_notice"
+        ],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2016:090:2016-05-13:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "090",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "procurement_notice"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 1,
+          "pdf_sha256": "b5e0b3dc09958578f861c24d4e80039328d739ea57e8142e4c0a5a9cc93226cd",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2016-05-13",
+      "selection_strata": {
+        "edition_page_count": 2,
+        "month": "2016-05",
+        "size_tertile": "small",
+        "year": 2016
+      },
+      "source": "alepi",
+      "year": 2016
+    },
+    {
+      "candidate_id": "g1-edition-0022",
+      "candidate_type_suggestions": {
+        "codes": [
+          "administrative_act",
+          "dismissal",
+          "procurement_notice"
+        ],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2026:092:2026-05-15:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "092",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "dismissal",
+              "administrative_act"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 3,
+          "pdf_sha256": "0e53945f31cf4d833e26201060d341baf508fdfd319c6958c4ce469b4be08ce8",
+          "reference_role": "entry_point"
+        },
+        {
+          "candidate_type_suggestions": {
+            "codes": [
+              "procurement_notice"
+            ],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 2,
+          "pdf_sha256": "0e53945f31cf4d833e26201060d341baf508fdfd319c6958c4ce469b4be08ce8",
+          "reference_role": "additional"
+        }
+      ],
+      "publication_date": "2026-05-15",
+      "selection_strata": {
+        "edition_page_count": 3,
+        "month": "2026-05",
+        "size_tertile": "medium",
+        "year": 2026
+      },
+      "source": "alepi",
+      "year": 2026
+    },
+    {
+      "candidate_id": "g1-edition-0023",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2017:099:2017-05-29:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "099",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 2,
+          "pdf_sha256": "4294651648ee84a5434ed3e19ed92e80a974b8bf6d1ed36f3631d9f594c72e7a",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2017-05-29",
+      "selection_strata": {
+        "edition_page_count": 5,
+        "month": "2017-05",
+        "size_tertile": "medium",
+        "year": 2017
+      },
+      "source": "alepi",
+      "year": 2017
+    },
+    {
+      "candidate_id": "g1-edition-0024",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2024:099:2024-05-31:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "099",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 3,
+          "pdf_sha256": "7032ade7e30f2932cc18c467db65c8dff6c12e7679f8f58f7890f3adf44275c7",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2024-05-31",
+      "selection_strata": {
+        "edition_page_count": 4,
+        "month": "2024-05",
+        "size_tertile": "medium",
+        "year": 2024
+      },
+      "source": "alepi",
+      "year": 2024
+    },
+    {
+      "candidate_id": "g1-edition-0025",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2015:075:2015-04-24:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "075",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 1,
+          "pdf_sha256": "9e7c86cff2384d4c7e0082a80d16fd945c170a09c32ba289489b4b764eabcafe",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2015-04-24",
+      "selection_strata": {
+        "edition_page_count": 1,
+        "month": "2015-04",
+        "size_tertile": "small",
+        "year": 2015
+      },
+      "source": "alepi",
+      "year": 2015
+    },
+    {
+      "candidate_id": "g1-edition-0026",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2014:155:2014-08-14:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "155",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 5,
+          "pdf_sha256": "bd8129e7949509766693c63e22740f31451afbf0587efecb87bfb444c48f996e",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2014-08-14",
+      "selection_strata": {
+        "edition_page_count": 7,
+        "month": "2014-08",
+        "size_tertile": "medium",
+        "year": 2014
+      },
+      "source": "alepi",
+      "year": 2014
+    },
+    {
+      "candidate_id": "g1-edition-0027",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2022:122:2022-06-29:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "122",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 2,
+          "pdf_sha256": "835203ddd4c610d33f499fce7a3e84e99aa54fde4a860b399cef4476ddf59792",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2022-06-29",
+      "selection_strata": {
+        "edition_page_count": 2,
+        "month": "2022-06",
+        "size_tertile": "small",
+        "year": 2022
+      },
+      "source": "alepi",
+      "year": 2022
+    },
+    {
+      "candidate_id": "g1-edition-0028",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2023:001:2023-01-02:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "001",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 4,
+          "pdf_sha256": "60b5c3562ec0a1a4319bbff1ce8fafd846701e19828e1156cc96907a6020491e",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2023-01-02",
+      "selection_strata": {
+        "edition_page_count": 4,
+        "month": "2023-01",
+        "size_tertile": "medium",
+        "year": 2023
+      },
+      "source": "alepi",
+      "year": 2023
+    },
+    {
+      "candidate_id": "g1-edition-0029",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2020:155:2020-08-20:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "155",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 1,
+          "pdf_sha256": "c3b60602149d0d27958acb42e6ed2421155ab05192e590777cd9d9b5640b11d2",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2020-08-20",
+      "selection_strata": {
+        "edition_page_count": 5,
+        "month": "2020-08",
+        "size_tertile": "medium",
+        "year": 2020
+      },
+      "source": "alepi",
+      "year": 2020
+    },
+    {
+      "candidate_id": "g1-edition-0030",
+      "candidate_type_suggestions": {
+        "codes": [],
+        "status": "pending_human_confirmation"
+      },
+      "edition_id": "alepi:2021:130:2021-07-12:0",
+      "human_labels": {
+        "fields": {
+          "administrative_process": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount": {
+            "status": "pending_human",
+            "value": null
+          },
+          "amount_type": {
+            "status": "pending_human",
+            "value": null
+          },
+          "company.cnpj": {
+            "status": "pending_human",
+            "value": null
+          },
+          "contract_number": {
+            "status": "pending_human",
+            "value": null
+          },
+          "evidence.page": {
+            "status": "pending_human",
+            "value": null
+          },
+          "legal_basis": {
+            "status": "pending_human",
+            "value": null
+          },
+          "publication_date": {
+            "status": "pending_human",
+            "value": null
+          }
+        },
+        "page_end": {
+          "status": "pending_human",
+          "value": null
+        },
+        "page_start": {
+          "status": "pending_human",
+          "value": null
+        },
+        "publication_type": {
+          "status": "pending_human",
+          "value": null
+        },
+        "status": "pending_human"
+      },
+      "issue_number": "130",
+      "page_references": [
+        {
+          "candidate_type_suggestions": {
+            "codes": [],
+            "status": "pending_human_confirmation"
+          },
+          "page_reference": 6,
+          "pdf_sha256": "76d2e18fd5038d0c6b59cfb463a151529b0d3620ff73ea3269c6abd98933a02d",
+          "reference_role": "entry_point"
+        }
+      ],
+      "publication_date": "2021-07-12",
+      "selection_strata": {
+        "edition_page_count": 7,
+        "month": "2021-07",
+        "size_tertile": "medium",
+        "year": 2021
+      },
+      "source": "alepi",
+      "year": 2021
+    }
+  ],
+  "g1_labeled_edition_shortfall": 30,
+  "g1_labeled_edition_target": 30,
+  "purpose": "G1 manual review candidate list; not an approved evaluation set",
+  "review_instructions": [
+    "Abra localmente a edição identificada e confirme o SHA-256 antes de revisar.",
+    "Cada item representa uma edição distinta; use as referências de página como pontos de entrada adicionais e confirme os limites das publicações, que podem ocupar várias páginas.",
+    "Preencha publication_type, page_start/page_end e os campos aplicáveis somente após inspeção humana; registre NULL quando ausente e N/A quando não aplicável.",
+    "Não copie CPF, nomes de pessoas privadas, listas de participantes nem trechos textuais para este manifesto; anote apenas rótulos e valores estruturados permitidos após revisão.",
+    "Mantenha status pending_human até revisão concluída e faça segunda conferência em 10% dos rótulos, conforme docs/12 §13.1."
+  ],
+  "review_status": "pending_human",
+  "reviewed_edition_count": 0,
+  "schema_version": 1,
+  "seed": 20261215,
+  "selection_unit": "distinct edition; page references are nested evidence and never count as editions",
+  "snapshot": {
+    "edition_count": 67,
+    "failed_pdf_count": 0,
+    "failures": [],
+    "page_count": 549,
+    "pdf_count": 68,
+    "readable_pdf_count": 68,
+    "rejected_path_count": 0,
+    "sha256": "f0f2486e12a13839ca86db31698fd8f0576a44f234abcf43cc8b78d2d7ef6a04",
+    "size_bytes": 155037960,
+    "verified_local_path_count": 68,
+    "verified_sha256_count": 68
+  },
+  "target_distinct_editions": 30,
+  "unique_editions_in_candidates": 30
+}

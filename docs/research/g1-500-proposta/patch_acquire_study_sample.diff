@@ -1,0 +1,540 @@
+--- a/scripts/acquire_study_sample.py
++++ b/scripts/acquire_study_sample.py
+@@ -20,17 +20,19 @@
+ import httpx
+
+ from app.core.config import settings
++from app.modules.collector import portal as portal_module
+ from app.modules.collector.bronze import DEFAULT_MAX_BYTES, DEFAULT_MAX_PAGES, LocalBlobStore
++from classificacao_falhas import classify_download_error  # PROPOSTA: módulo separado
+ from app.modules.collector.portal import (
+     BASE_URL,
+     Edition,
+     PortalCircuitOpen,
+     PortalClient,
+-    PortalDownloadError,
+     PortalError,
+     PortalHTTPError,
+     PortalParseError,
+     PortalRateLimited,
++    is_representable_block,
+ )
+ from app.modules.extract.study import EditionMetadata, build_manifest, render_report, run_study
+
+@@ -74,7 +76,9 @@
+             "Uses the configured PORTAL_USER_AGENT, one connection and a minimum 2-second interval."
+         )
+     )
+-    parser.add_argument("--root", type=Path, default=DEFAULT_ROOT, help="Destino ignorado, padrão data/study-g1")
++    parser.add_argument(
++        "--root", type=Path, default=DEFAULT_ROOT, help="Destino ignorado, padrão data/study-g1"
++    )
+     parser.add_argument("--seed", type=int, default=20261215, help="Semente de amostragem")
+     parser.add_argument(
+         "--retry-failed",
+@@ -87,7 +91,28 @@
+         default=None,
+         help="Data de referência YYYY-MM-DD; numa retomada sem esta opção usa a data do manifesto",
+     )
++    parser.add_argument(
++        "--release-persistent-block",
++        action="store_true",
++        help="Liberação administrativa de bloqueio persistente (não consulta o portal)",
++    )
++    parser.add_argument(
++        "--actor", default="", help="Quem libera (obrigatório com --release-persistent-block)"
++    )
++    parser.add_argument(
++        "--reason",
++        default="",
++        help="Motivo da liberação (obrigatório com --release-persistent-block)",
++    )
+     args = parser.parse_args(argv)
++    if args.release_persistent_block:
++        try:
++            released = release_persistent_block(args.root, actor=args.actor, reason=args.reason)
++        except (AcquisitionError, OSError, ValueError) as exc:
++            print(f"Liberação recusada: {type(exc).__name__}: {exc}", file=sys.stderr)
++            return 2
++        print(f"Bloqueio persistente liberado; estado={released['status']}")
++        return 0
+     try:
+         result = acquire_sample(
+             root=args.root,
+@@ -158,12 +183,16 @@
+             existing = json.loads(manifest_path.read_text(encoding="utf-8"))
+             as_of = date.fromisoformat(existing["as_of"])
+         except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as exc:
+-            raise AcquisitionError("manifesto existente não contém uma data de referência válida") from exc
++            raise AcquisitionError(
++                "manifesto existente não contém uma data de referência válida"
++            ) from exc
+     as_of = as_of or date.today()
+     blob_store = LocalBlobStore(root / "blobs", max_bytes=max_bytes, max_pages=max_pages)
+     manifest = _load_or_create_manifest(manifest_path, seed=seed, as_of=as_of)
+
+-    if manifest.get("status") == "blocked":
++    # PROPOSTA: só o bloqueio persistente interrompe a retomada sem prazo. Bloqueio finito
++    # ('blocked' com circuit_retry_after) é reavaliado pelo prazo abaixo, sem tráfego antes dele.
++    if manifest.get("status") == "blocked_persistent" or manifest.get("circuit_persistent") is True:
+         _refresh_totals(manifest)
+         _generate_study_report(root, manifest, as_of=as_of, seed=seed)
+         _save_manifest(manifest_path, manifest)
+@@ -193,6 +222,7 @@
+         return manifest
+
+     manifest["status"] = "running"
++    _record_run(manifest, page_size=page_size)
+
+     limits = httpx.Limits(max_connections=1, max_keepalive_connections=1)
+     client = http_client_factory(
+@@ -219,17 +249,21 @@
+             manifest["policy_check"]["robots"] = {
+                 "url": urljoin(base_url.rstrip("/") + "/", ROBOTS_PATH.lstrip("/")),
+                 "http_status": exc.status_code,
+-                "retry_after_seconds": exc.retry_after,
++                # PROPOSTA: inf/NaN não são JSON válido; registra só durações representáveis.
++                "retry_after_seconds": exc.retry_after
++                if is_representable_block(exc.retry_after or 0.0)
++                else None,
+                 "grid_allowed": exc.grid_allowed,
+                 "download_allowed": exc.download_allowed,
+                 "rules_sha256": exc.rules_sha256,
+                 "outcome": "blocked; no grid requests made",
+             }
+-            manifest["status"] = "blocked"
+             manifest["blocked_at"] = _utc_now()
+-            _set_circuit_cooldown(
++            _block_from_retry(
+                 manifest,
+-                exc.retry_after if exc.retry_after is not None else 900,
++                exc.retry_after,
++                http_status=exc.status_code,
++                stage="robots",
+             )
+             _add_failure(manifest, "robots", exc, http_status=exc.status_code)
+             _save_manifest(manifest_path, manifest)
+@@ -279,7 +313,9 @@
+                     )
+                     for entry in candidates
+                 ]
+-                selection = build_manifest(source_metadata, seed=seed, as_of=as_of, catalog_base=root)
++                selection = build_manifest(
++                    source_metadata, seed=seed, as_of=as_of, catalog_base=root
++                )
+                 candidate_by_id = {entry["issue_id"]: entry for entry in candidates}
+                 manifest["selection_plan"] = {
+                     "method": selection["selection_method"],
+@@ -309,9 +345,14 @@
+             current_by_id = {entry["issue_id"]: entry for entry in keyed_editions}
+             stopped = False
+             for issue_state in manifest["issues"]:
++                if issue_state.get("superseded_by"):
++                    # PROPOSTA: edição perdida já substituída; não consultar o portal por ela.
++                    continue
+                 current = current_by_id.get(issue_state["issue_id"])
+                 if current is None:
+-                    _set_issue_failure(issue_state, "selected_issue_missing_from_current_portal_list")
++                    _set_issue_failure(
++                        issue_state, "selected_issue_missing_from_current_portal_list"
++                    )
+                     manifest["status"] = "partial"
+                     _save_manifest(manifest_path, manifest)
+                     continue
+@@ -323,8 +364,11 @@
+                     if file_state["status"] == "failed_final" and not retry_failed:
+                         continue
+                     portal_file = next(
+-                        (file for file in current["edition"].files
+-                         if file.portal_hash == file_state["portal_hash"]),
++                        (
++                            file
++                            for file in current["edition"].files
++                            if file.portal_hash == file_state["portal_hash"]
++                        ),
+                         None,
+                     )
+                     if portal_file is None:
+@@ -354,102 +398,21 @@
+                                 "stored_at": _utc_now(),
+                             }
+                         )
+-                    except PortalRateLimited as exc:
+-                        file_state["status"] = "blocked"
+-                        _set_issue_failure(issue_state, type(exc).__name__)
+-                        manifest["status"] = "blocked"
+-                        manifest["blocked_at"] = _utc_now()
+-                        _add_failure(
+-                            manifest,
+-                            "download",
+-                            exc,
+-                            issue_id=issue_state["issue_id"],
+-                            portal_hash=portal_file.portal_hash,
+-                            http_status=exc.status_code,
+-                            retry_after_seconds=exc.retry_after,
++                    except Exception as exc:
++                        # PROPOSTA: uma única decisão por tipo verificável (ver classificacao_falhas.py).
++                        outcome = classify_download_error(
++                            exc, prior_failed_runs=int(file_state.get("failed_runs", 0))
+                         )
+-                        _set_circuit_cooldown(
+-                            manifest,
+-                            exc.retry_after if exc.retry_after is not None else 900,
++                        stop = _apply_download_outcome(
++                            manifest, issue_state, file_state, portal_file, exc, outcome
+                         )
+                         _save_manifest(manifest_path, manifest)
+-                        stopped = True
+-                        break
+-                    except PortalCircuitOpen as exc:
+-                        file_state["status"] = "paused"
+-                        _set_issue_failure(issue_state, type(exc).__name__)
+-                        manifest["status"] = "paused_circuit_open"
+-                        _add_failure(
+-                            manifest,
+-                            "download",
+-                            exc,
+-                            issue_id=issue_state["issue_id"],
+-                            portal_hash=portal_file.portal_hash,
+-                        )
+-                        _set_circuit_cooldown(manifest, 900)
+-                        _save_manifest(manifest_path, manifest)
+-                        stopped = True
+-                        break
+-                    except PortalHTTPError as exc:
+-                        file_state["status"] = "failed_final"
+-                        file_state["last_error"] = f"HTTP {exc.status_code}; tentativas esgotadas"
+-                        _set_issue_failure(issue_state, file_state["last_error"])
+-                        manifest["status"] = "partial"
+-                        _add_failure(
+-                            manifest,
+-                            "download_or_bronze_validation",
+-                            exc,
+-                            issue_id=issue_state["issue_id"],
+-                            portal_hash=portal_file.portal_hash,
+-                            http_status=exc.status_code,
+-                            attempts=5 if exc.status_code >= 500 else 1,
+-                            final=True,
+-                        )
+-                        if exc.status_code >= 500:
+-                            _set_circuit_cooldown(manifest, 900)
+-                            manifest["status"] = "paused_circuit_open"
++                        if stop:
+                             stopped = True
+-                        _save_manifest(manifest_path, manifest)
+-                        if stopped:
+                             break
+                         continue
+-                    except PortalError as exc:
+-                        file_state["status"] = "failed_final"
+-                        safe_error = _safe_error(exc)
+-                        file_state["last_error"] = safe_error
+-                        _set_issue_failure(issue_state, safe_error)
+-                        _add_failure(
+-                            manifest,
+-                            "download_or_bronze_validation",
+-                            exc,
+-                            issue_id=issue_state["issue_id"],
+-                            portal_hash=portal_file.portal_hash,
+-                            attempts=5,
+-                            final=True,
+-                        )
+-                        if isinstance(exc, PortalDownloadError):
+-                            manifest["status"] = "partial"
+-                            _save_manifest(manifest_path, manifest)
+-                            continue
+-                        _set_circuit_cooldown(manifest, 900)
+-                        manifest["status"] = "paused_circuit_open"
+-                        _save_manifest(manifest_path, manifest)
+-                        stopped = True
+-                        break
+-                    except Exception as exc:
+-                        file_state["status"] = "failed"
+-                        safe_error = type(exc).__name__
+-                        file_state["last_error"] = safe_error
+-                        _set_issue_failure(issue_state, safe_error)
+-                        manifest["status"] = "partial"
+-                        _add_failure(
+-                            manifest,
+-                            "download_or_bronze_validation",
+-                            exc,
+-                            issue_id=issue_state["issue_id"],
+-                            portal_hash=portal_file.portal_hash,
+-                        )
+                     _save_manifest(manifest_path, manifest)
++                _refresh_issue_status(issue_state)
+                 if stopped:
+                     break
+             if not stopped and manifest["status"] not in {"blocked", "paused_circuit_open"}:
+@@ -462,18 +425,20 @@
+             manifest["updated_at"] = _utc_now()
+             _save_manifest(manifest_path, manifest)
+         except PortalRateLimited as exc:
+-            manifest["status"] = "blocked"
+             manifest["blocked_at"] = _utc_now()
+-            _set_circuit_cooldown(
+-                manifest,
+-                exc.retry_after if exc.retry_after is not None else 900,
++            requested = (
++                exc.requested_retry_after
++                if exc.requested_retry_after is not None
++                else exc.retry_after
+             )
++            _block_from_retry(manifest, requested, http_status=exc.status_code, stage="listing")
+             _add_failure(
+                 manifest,
+                 "listing",
+                 exc,
+                 http_status=exc.status_code,
+-                retry_after_seconds=exc.retry_after,
++                retry_after_seconds=None if manifest.get("circuit_persistent") else requested,
++                persistent=bool(manifest.get("circuit_persistent")),
+             )
+             _save_manifest(manifest_path, manifest)
+         except PortalCircuitOpen as exc:
+@@ -534,8 +499,14 @@
+     parser = RobotFileParser(url)
+     parser.parse(body.decode("utf-8", errors="replace").splitlines())
+     grid_allowed = parser.can_fetch(user_agent, urljoin(base_url, GRID_PATH))
+-    download_allowed = parser.can_fetch(user_agent, urljoin(base_url, "/blank_abrir_pdf_pastafile/"))
+-    outcome = "rules allow requested paths" if grid_allowed and download_allowed else "explicit disallow; collection stopped"
++    download_allowed = parser.can_fetch(
++        user_agent, urljoin(base_url, "/blank_abrir_pdf_pastafile/")
++    )
++    outcome = (
++        "rules allow requested paths"
++        if grid_allowed and download_allowed
++        else "explicit disallow; collection stopped"
++    )
+     result = {
+         "url": url,
+         "http_status": status,
+@@ -629,7 +600,10 @@
+                 "number": edition.number,
+                 "date": edition.publication_date.isoformat(),
+                 "files": sorted(
+-                    ({"name": file.name, "portal_hash": file.portal_hash} for file in edition.files),
++                    (
++                        {"name": file.name, "portal_hash": file.portal_hash}
++                        for file in edition.files
++                    ),
+                     key=lambda file: (file["portal_hash"], file["name"]),
+                 ),
+             }
+@@ -693,19 +667,102 @@
+     return metadata is not None
+
+
++def _active_issues(manifest: dict[str, Any]) -> list[dict[str, Any]]:
++    # PROPOSTA: edições substituídas ficam no manifesto como evidência, mas não contam para o status.
++    return [issue for issue in manifest.get("issues", []) if not issue.get("superseded_by")]
++
++
+ def _all_planned_files_stored(manifest: dict[str, Any]) -> bool:
+-    return bool(manifest.get("issues")) and all(
++    active = _active_issues(manifest)
++    return bool(active) and all(
+         issue["files"] and all(file["status"] == "stored" for file in issue["files"])
+-        for issue in manifest["issues"]
++        for issue in active
+     )
+
+
+ def _all_work_settled(manifest: dict[str, Any]) -> bool:
+     terminal_states = {"stored", "failed_final", "source_hash_missing"}
+-    return bool(manifest.get("issues")) and all(
++    active = _active_issues(manifest)
++    return bool(active) and all(
+         issue["files"] and all(file["status"] in terminal_states for file in issue["files"])
+-        for issue in manifest["issues"]
++        for issue in active
++    )
++
++
++def _refresh_issue_status(issue: dict[str, Any]) -> None:
++    # PROPOSTA: edição com todos os PDFs armazenados passa a 'stored' (hoje fica 'pending').
++    files = issue.get("files") or []
++    if files and all(file["status"] == "stored" for file in files):
++        issue["status"] = "stored"
++
++
++def _record_run(manifest: dict[str, Any], *, page_size: int) -> None:
++    # PROPOSTA: procedência por execução (hash do script e do módulo do portal em uso).
++    manifest.setdefault("runs", []).append(
++        {
++            "started_at": _utc_now(),
++            "acquire_script_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
++            "portal_module_sha256": hashlib.sha256(
++                Path(portal_module.__file__).read_bytes()
++            ).hexdigest(),
++            "page_size": page_size,
++        }
++    )
++
++
++def _apply_download_outcome(
++    manifest: dict[str, Any],
++    issue_state: dict[str, Any],
++    file_state: dict[str, Any],
++    portal_file: Any,
++    exc: Exception,
++    outcome: Any,
++) -> bool:
++    """Aplica a classificação ao estado do arquivo e ao manifesto. Retorna True se a execução para.
++
++    Evidência preservada: o registro de falha é sempre acrescentado; nada é removido.
++    """
++    file_state["status"] = outcome.file_status
++    safe_error = _safe_error(exc)
++    file_state["last_error"] = safe_error
++    _set_issue_failure(issue_state, safe_error)
++    if outcome.file_status != "paused":
++        # Uma falha por execução por arquivo: conta execuções que terminaram com falha.
++        file_state["failed_runs"] = int(file_state.get("failed_runs", 0)) + 1
++    context: dict[str, Any] = {
++        "issue_id": issue_state["issue_id"],
++        "portal_hash": portal_file.portal_hash,
++        "final": outcome.final,
++    }
++    if outcome.http_status is not None:
++        context["http_status"] = outcome.http_status
++    if outcome.attempts is not None:
++        context["attempts"] = outcome.attempts
++    stage = (
++        "download"
++        if outcome.file_status in {"blocked", "paused"}
++        else "download_or_bronze_validation"
+     )
++    _add_failure(manifest, stage, exc, **context)
++    if outcome.file_status == "blocked":
++        manifest["blocked_at"] = _utc_now()
++        if outcome.persistent:
++            _set_persistent_block(manifest, http_status=outcome.http_status, stage="download")
++        else:
++            _block_from_retry(
++                manifest,
++                outcome.cooldown_seconds,
++                http_status=outcome.http_status,
++                stage="download",
++            )
++    elif outcome.cooldown_seconds is not None:
++        _set_circuit_cooldown(manifest, outcome.cooldown_seconds)
++        manifest["status"] = "paused_circuit_open"
++    elif outcome.stop_run:
++        manifest["status"] = "paused_circuit_open"
++    else:
++        manifest["status"] = "partial"
++    return outcome.stop_run
+
+
+ def _set_issue_failure(issue: dict[str, Any], error_code: str) -> None:
+@@ -752,13 +809,92 @@
+
+
+ def _set_circuit_cooldown(manifest: dict[str, Any], seconds: float) -> None:
++    # Guarda de defesa: durações não representáveis nunca chegam a timedelta.
++    if not is_representable_block(seconds):
++        raise ValueError("duração de bloqueio não representável; use bloqueio persistente")
+     opened_at = datetime.now(timezone.utc)
+     cooldown = max(0.0, seconds)
++    manifest["circuit_persistent"] = False
+     manifest["circuit_opened_at"] = opened_at.isoformat()
+     manifest["circuit_cooldown_seconds"] = cooldown
+     manifest["circuit_retry_after"] = (opened_at + timedelta(seconds=cooldown)).isoformat()
+
+
++def _block_from_retry(
++    manifest: dict[str, Any],
++    requested: float | None,
++    *,
++    http_status: int | None,
++    stage: str,
++) -> bool:
++    """Aplica um Retry-After. Finito e representável: prazo exato. Caso contrário: persistente.
++
++    Retorna True se o bloqueio ficou persistente. Sem Retry-After, usa o padrão de 900 s.
++    Nunca grava o prazo de 100 anos como se fosse um prazo real.
++    """
++    if requested is None:
++        requested = 900.0
++    if not is_representable_block(requested):
++        _set_persistent_block(manifest, http_status=http_status, stage=stage)
++        return True
++    _set_circuit_cooldown(manifest, requested)
++    manifest["status"] = "blocked"
++    manifest.setdefault("blocks", []).append(
++        {
++            "at": _utc_now(),
++            "stage": stage,
++            "http_status": http_status,
++            "persistent": False,
++            "retry_after_seconds": requested,
++            "retry_at": manifest["circuit_retry_after"],
++        }
++    )
++    return False
++
++
++def _set_persistent_block(manifest: dict[str, Any], *, http_status: int | None, stage: str) -> None:
++    """Bloqueio sem expiração: nenhuma execução automática o retoma (ver release_persistent_block)."""
++    now = _utc_now()
++    manifest["status"] = "blocked_persistent"
++    manifest["circuit_persistent"] = True
++    manifest["circuit_retry_after"] = None
++    manifest["circuit_cooldown_seconds"] = None
++    manifest["circuit_opened_at"] = now
++    manifest.setdefault("blocks", []).append(
++        {
++            "at": now,
++            "stage": stage,
++            "http_status": http_status,
++            "persistent": True,
++            "retry_after_seconds": None,
++            "reason": "Retry-After não representável (inf, NaN ou acima de 100 anos)",
++        }
++    )
++
++
++def release_persistent_block(root: Path, *, actor: str, reason: str) -> dict[str, Any]:
++    """Liberação administrativa explícita. Não apaga falhas nem o histórico de bloqueios."""
++    if not actor.strip() or not reason.strip():
++        raise ValueError("actor e reason são obrigatórios para liberar bloqueio persistente")
++    path = root.expanduser().resolve() / MANIFEST_NAME
++    manifest = json.loads(path.read_text(encoding="utf-8"))
++    if manifest.get("circuit_persistent") is not True:
++        raise AcquisitionError("não há bloqueio persistente ativo no manifesto")
++    last_block = (manifest.get("blocks") or [{}])[-1]
++    manifest.setdefault("block_releases", []).append(
++        {
++            "at": _utc_now(),
++            "actor": actor.strip(),
++            "reason": reason.strip(),
++            "released_block_at": last_block.get("at"),
++        }
++    )
++    manifest["circuit_persistent"] = False
++    manifest["status"] = "partial"  # próxima execução volta a consultar o portal normalmente
++    _save_manifest(path, manifest)
++    return manifest
++
++
+ def _cooldown_remaining(manifest: dict[str, Any]) -> float:
+     value = manifest.get("circuit_retry_after")
+     if not value:
+@@ -818,9 +954,14 @@
+             }
+         )
+     catalog_path = root / CATALOG_NAME
+-    _atomic_write(catalog_path, json.dumps({"editions": catalog_entries}, ensure_ascii=False, indent=2) + "\n")
++    _atomic_write(
++        catalog_path, json.dumps({"editions": catalog_entries}, ensure_ascii=False, indent=2) + "\n"
++    )
+     analysis = run_study(catalog_path, as_of=as_of, seed=seed)
+-    _atomic_write(root / STUDY_MANIFEST_NAME, json.dumps(analysis, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
++    _atomic_write(
++        root / STUDY_MANIFEST_NAME,
++        json.dumps(analysis, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
++    )
+     report = render_report(analysis)
+     report += (
+         "\n## Aquisição real\n\n"
