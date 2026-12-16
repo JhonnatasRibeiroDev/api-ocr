@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  UV_VERSION: "0.13.15"
+
+jobs:
+  quality:
+    name: Ruff, MyPy e testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar uv e dependências
+        run: |
+          pip install "uv==${UV_VERSION}"
+          uv sync --frozen --group ocr
+      - name: Ruff (lint)
+        run: uv run ruff check .
+      - name: Ruff (formato)
+        run: uv run ruff format --check .
+      - name: MyPy
+        run: uv run mypy
+      # Os testes de integração usam testcontainers: o runner ubuntu já tem Docker.
+      - name: Pytest (unitários e integração)
+        run: uv run pytest --cov --cov-report=term-missing
+
+  lockfile:
+    name: uv.lock em dia
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "uv==${UV_VERSION}"
+      - name: Falha se pyproject.toml e uv.lock divergirem
+        run: uv lock --check
+
+  docker:
+    name: Build das imagens e compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar o compose
+        run: |
+          cp .env.example .env
+          docker compose config -q
+      - name: Build (API e worker)
+        run: docker compose build
+      - name: Subir a plataforma e esperar saudável
+        run: |
+          docker compose up -d --wait
+          curl -fsS http://127.0.0.1:8000/api/v1/ready
+          docker compose exec -T api python -m app.workers.smoke
+      - name: Logs em caso de falha
+        if: failure()
+        run: docker compose logs --no-color
+      - name: Derrubar
+        if: always()
+        run: docker compose down -v

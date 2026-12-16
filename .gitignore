@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.env
+!.env.example
+
+# Dataset real (pode conter dados pessoais): nunca versionar
+benchmarks/dataset/*
+!benchmarks/dataset/README.md
+!benchmarks/dataset/manifest.csv

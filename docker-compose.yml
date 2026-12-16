@@ -1,0 +1,235 @@
+# Plataforma OCR: orquestração dos serviços.
+#
+#   make env && docker compose up -d --build --wait
+#
+# `app` é o frontend (../app-ocr): nginx servindo o React e fazendo proxy de /api para a API.
+# Abra http://127.0.0.1:${APP_PORT:-3000}. A API também continua em http://127.0.0.1:${API_PORT:-8000}.
+name: ocr-platform
+
+x-app-environment: &app-environment
+  ENVIRONMENT: ${ENVIRONMENT:-production}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  LOG_FORMAT: ${LOG_FORMAT:-json}
+  DOCS_ENABLED: ${DOCS_ENABLED:-true}
+  DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?defina POSTGRES_USER}:${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:?defina POSTGRES_DB}
+  REDIS_URL: redis://:${REDIS_PASSWORD:?defina REDIS_PASSWORD}@redis:6379/0
+  CELERY_WORKER_CONCURRENCY: ${CELERY_WORKER_CONCURRENCY:-1}
+  EXTRACTOR_MEMORY_LIMIT_MB: ${EXTRACTOR_MEMORY_LIMIT_MB:-2048}
+  EXTRACTOR_PAGE_TIMEOUT_SECONDS: ${EXTRACTOR_PAGE_TIMEOUT_SECONDS:-30}
+  OCR_PAGE_TIMEOUT_SECONDS: ${OCR_PAGE_TIMEOUT_SECONDS:-120}
+  OCR_MAX_RENDER_PIXELS: ${OCR_MAX_RENDER_PIXELS:-40000000}
+  EXTRACTOR_MAX_PAGE_CHARS: ${EXTRACTOR_MAX_PAGE_CHARS:-400000}
+  PIPELINE_TIMEOUT_SECONDS: ${PIPELINE_TIMEOUT_SECONDS:-1800}
+
+# Só o processo HTTP recebe o segredo do JWT e as opções de upload. O worker nunca o vê.
+x-api-environment: &api-environment
+  <<: *app-environment
+  JWT_SECRET: ${JWT_SECRET:?defina JWT_SECRET (make env gera um)}
+  AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-true}
+  # A API fica atrás do nginx do `app`. Só ele (a sub-rede `edge`) pode dizer qual é o IP do cliente
+  # via X-Forwarded-For; sem isto, o limite de login/refresh por IP trataria todo mundo como um só.
+  FORWARDED_ALLOW_IPS: ${EDGE_SUBNET:-172.29.147.0/24}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+  MAX_UPLOAD_BYTES: ${MAX_UPLOAD_BYTES:-52428800}
+  MAX_PDF_PAGES: ${MAX_PDF_PAGES:-500}
+  MAX_BATCH_FILES: ${MAX_BATCH_FILES:-10}
+  MAX_PAGE_PIXELS: ${MAX_PAGE_PIXELS:-100000000}
+  ACCESS_TOKEN_TTL_MINUTES: ${ACCESS_TOKEN_TTL_MINUTES:-15}
+  REFRESH_TOKEN_TTL_DAYS: ${REFRESH_TOKEN_TTL_DAYS:-7}
+  RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+  RATE_LIMIT_DEFAULT_PER_MINUTE: ${RATE_LIMIT_DEFAULT_PER_MINUTE:-120}
+  RATE_LIMIT_UPLOAD_PER_MINUTE: ${RATE_LIMIT_UPLOAD_PER_MINUTE:-30}
+  RATE_LIMIT_LOGIN_PER_MINUTE: ${RATE_LIMIT_LOGIN_PER_MINUTE:-10}
+  # O Starlette grava uploads multipart em arquivo temporário. Em /tmp (tmpfs) isso consumiria RAM;
+  # no volume de storage, vai para disco.
+  TMPDIR: /data/storage/.incoming
+
+# Endurecimento comum aos containers da aplicação.
+x-hardened: &hardened
+  restart: unless-stopped
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+  stop_grace_period: 30s
+
+x-api-image: &api-image
+  image: ocr-api:${OCR_API_TAG:-dev}
+  build:
+    context: .
+    dockerfile: Dockerfile
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: ocr-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    stop_grace_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: ${POSTGRES_MEM_LIMIT:-1g}
+
+  redis:
+    image: redis:8-alpine
+    container_name: ocr-redis
+    restart: unless-stopped
+    # Fila do Celery: nunca evictar chaves (noeviction), senão tarefas somem em silêncio.
+    # Com maxmemory abaixo do limite do container, Redis recusa escritas em vez de ser morto por OOM.
+    command:
+      - sh
+      - -c
+      - exec redis-server --requirepass "$$REDIS_PASSWORD" --appendonly yes --maxmemory-policy noeviction --maxmemory 384mb
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    volumes:
+      - redisdata:/data
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    stop_grace_period: 30s
+    deploy:
+      resources:
+        limits:
+          memory: ${REDIS_MEM_LIMIT:-512m}
+
+  # Aplica as migrations uma única vez e sai. API e worker só sobem depois de ele terminar bem.
+  migrate:
+    <<: *api-image
+    container_name: ocr-migrate
+    command: ["alembic", "upgrade", "head"]
+    environment: *app-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [backend]
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    restart: "no"
+
+  api:
+    <<: [*hardened, *api-image]
+    container_name: ocr-api
+    environment: *api-environment
+    volumes:
+      - storage:/data/storage
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    # backend: acesso a Postgres/Redis. edge: único caminho para publicar a porta no host.
+    networks: [backend, edge]
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/v1/ready', timeout=4).status == 200 else 1)"
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 15s
+    deploy:
+      resources:
+        limits:
+          memory: ${API_MEM_LIMIT:-1g}
+
+  app:
+    <<: *hardened
+    image: ocr-app:${OCR_APP_TAG:-dev}
+    build:
+      context: ../app-ocr
+      dockerfile: Dockerfile
+    container_name: ocr-app
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:8080"
+    # Só `edge`: alcança a API e publica a porta; não enxerga Postgres nem Redis.
+    networks: [edge]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 5s
+    deploy:
+      resources:
+        limits:
+          memory: ${APP_MEM_LIMIT:-128m}
+
+  worker:
+    <<: *hardened
+    image: ocr-worker:${OCR_API_TAG:-dev}
+    build:
+      context: .
+      dockerfile: Dockerfile.worker
+    container_name: ocr-worker
+    environment:
+      <<: *app-environment
+      RAPIDOCR_MODEL_DIR: /data/models
+    volumes:
+      - storage:/data/storage
+      - ocrmodels:/data/models
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+    # Só rede interna, sem rota para fora: o processamento é totalmente offline.
+    # (Na Fase 4 o download inicial dos modelos será um passo explícito e separado.)
+    networks: [backend]
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d worker@$$(hostname) -t 5 >/dev/null"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          memory: ${WORKER_MEM_LIMIT:-6g}
+
+networks:
+  # internal: sem gateway, nada nesta rede alcança a internet nem o host.
+  backend:
+    internal: true
+  # Sub-rede fixa para a API poder confiar no X-Forwarded-For só de quem está aqui (FORWARDED_ALLOW_IPS).
+  # Se colidir com outra rede do seu Docker, troque com EDGE_SUBNET no .env.
+  edge:
+    ipam:
+      config:
+        - subnet: ${EDGE_SUBNET:-172.29.147.0/24}
+
+volumes:
+  pgdata:
+  redisdata:
+  ocrmodels:  # modelos usados pelo worker
+  storage:  # originais enviados; compartilhado entre api e worker (docs/adr/0007)

@@ -1,0 +1,45 @@
+# syntax=docker/dockerfile:1.7
+# Imagem do worker Celery. Compartilha o código-fonte da API, mas roda em container próprio.
+#
+# O Tesseract e os idiomas por/eng são instalados apenas nesta imagem.
+# OpenCV e RapidOCR vêm do grupo OCR. O grupo gpu adiciona as bibliotecas CUDA.
+
+ARG PYTHON_VERSION=3.12
+ARG UV_VERSION=0.13.15
+
+FROM python:${PYTHON_VERSION}-slim AS builder
+ARG UV_VERSION
+ARG OCR_EXTRA_GROUP=""
+ENV UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 UV_PYTHON_DOWNLOADS=never
+RUN pip install --no-cache-dir "uv==${UV_VERSION}"
+WORKDIR /srv
+COPY pyproject.toml uv.lock ./
+RUN --mount=type=cache,id=ocr-worker-uv,target=/root/.cache/uv,sharing=private \
+    uv sync --frozen --no-dev --group ocr ${OCR_EXTRA_GROUP} --no-install-project
+
+FROM python:${PYTHON_VERSION}-slim AS runtime
+ARG OCR_INSTALL_PADDLE=0
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PATH="/srv/.venv/bin:$PATH" \
+    LD_LIBRARY_PATH="/srv/.venv/lib/python3.12/site-packages/nvidia/cusolver/lib:/srv/.venv/lib/python3.12/site-packages/nvidia/cusparse/lib:/srv/.venv/lib/python3.12/site-packages/nvidia/nvjitlink/lib:/srv/.venv/lib/python3.12/site-packages/nvidia/cublas/lib:/srv/.venv/lib/python3.12/site-packages/nvidia/cudnn/lib:/srv/.venv/lib/python3.12/site-packages/nvidia/cuda_runtime/lib:/srv/.venv/lib/python3.12/site-packages/nvidia/cufft/lib:/srv/.venv/lib/python3.12/site-packages/nvidia/curand/lib"
+RUN apt-get update && apt-get install -y --no-install-recommends libgl1 tesseract-ocr tesseract-ocr-por tesseract-ocr-eng \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 10001 app \
+    && useradd --system --uid 10001 --gid app --no-create-home --shell /usr/sbin/nologin app
+WORKDIR /srv
+COPY --from=builder /srv/.venv /srv/.venv
+COPY app/pipeline/ocr/paddle/download_models.py /tmp/download_paddle_models.py
+RUN if [ "$OCR_INSTALL_PADDLE" = "1" ]; then python /tmp/download_paddle_models.py; fi \
+    && rm /tmp/download_paddle_models.py
+COPY alembic.ini ./
+COPY migrations ./migrations
+COPY app ./app
+# O volume nomeado herda dono e permissão desta pasta na primeira montagem.
+RUN mkdir -p /data/storage/.incoming /data/models \
+    && cp /srv/.venv/lib/python3.12/site-packages/rapidocr/models/*.onnx /data/models/ \
+    && chown -R app:app /data && chmod 700 /data/storage
+USER app
+# SIGTERM = warm shutdown: o Celery termina a tarefa em andamento antes de sair.
+# `--without-gossip/--without-mingle`: sem chatter entre workers; há um só.
+CMD ["celery", "-A", "app.workers.celery_app", "worker", "--queues", "ocr", "--hostname", "worker@%h", "--without-gossip", "--without-mingle"]

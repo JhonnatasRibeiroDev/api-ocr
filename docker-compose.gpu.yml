@@ -1,0 +1,19 @@
+# Adiciona a GPU NVIDIA ao worker: docker compose -f docker-compose.yml -f docker-compose.gpu.yml up
+# Requer driver NVIDIA e NVIDIA Container Toolkit no host.
+services:
+  worker:
+    build:
+      args:
+        OCR_EXTRA_GROUP: "--group gpu --group paddle"
+        OCR_INSTALL_PADDLE: "1"
+    environment:
+      OCR_DEVICE: gpu
+      CELERY_WORKER_CONCURRENCY: 1
+      HOME: /tmp
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

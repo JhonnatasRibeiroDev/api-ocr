@@ -1,0 +1,98 @@
+[project]
+name = "ocr-api"
+version = "0.1.0"
+description = "API, workers e pipeline de processamento documental (OCR) da plataforma local de OCR."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "Proprietary" }
+dependencies = [
+    "fastapi>=0.168,<1",
+    "uvicorn[standard]>=0.57,<1",
+    "pydantic>=2.14,<3",
+    "pydantic-settings>=2.16,<3",
+    "sqlalchemy>=2.1,<3",
+    "alembic>=1.20,<2",
+    "psycopg[binary]>=3.3,<4",
+    "celery[redis]>=5.7,<6",
+    "structlog>=26,<27",
+    "python-multipart>=0.0.34",
+    "email-validator>=2.4,<3",
+    "pyjwt>=2.15,<3",
+    "pwdlib[argon2]>=0.4",
+    "pypdfium2>=5.15,<6",
+    "pillow>=13,<14",
+]
+
+# OCR e OpenCV são instalados só no worker; o grupo gpu acrescenta as bibliotecas CUDA.
+# A imagem HTTP não instala nem importa motores de OCR.
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "pytest-cov>=6",
+    "httpx2",
+    "pypdf",
+    "ruff>=0.12",
+    "mypy>=1.17",
+    "celery-types",
+    "testcontainers[postgres,redis]>=4.10",
+    "markdown-it-py>=3",
+]
+ocr = [
+    "onnxruntime-gpu==1.23.2",
+    "opencv-python-headless==4.10.0.84",
+    "rapidocr==3.10.1",
+]
+
+gpu = [
+    "onnxruntime-gpu[cuda,cudnn]==1.23.2",
+]
+paddle = [
+    "paddleocr==3.3.1",
+    "paddlepaddle-gpu",
+]
+
+[tool.uv]
+# Aplicação, não biblioteca: o código roda a partir da raiz do repositório (PYTHONPATH).
+package = false
+
+[tool.uv.sources]
+paddlepaddle-gpu = { url = "https://paddle-whl.bj.bcebos.com/stable/cu129/paddlepaddle-gpu/paddlepaddle_gpu-3.2.0-cp312-cp312-linux_x86_64.whl" }
+
+# ---------------------------------------------------------------- ruff
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "S", "C4", "PT", "RUF", "ASYNC", "T20"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]
+
+# ---------------------------------------------------------------- mypy
+[tool.mypy]
+python_version = "3.12"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["app", "migrations", "tests"]
+
+[[tool.mypy.overrides]]
+# Sem stubs nem py.typed: só o inspetor (subprocesso isolado) importa pypdfium2.
+module = ["testcontainers.*", "pypdfium2.*", "rapidocr.*", "onnxruntime.*", "paddle.*", "paddleocr.*"]
+ignore_missing_imports = true
+
+# ---------------------------------------------------------------- pytest
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra --strict-markers"
+markers = [
+    "integration: usa Postgres e Redis reais via Docker (testcontainers).",
+]
+filterwarnings = ["error::DeprecationWarning:app.*"]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
