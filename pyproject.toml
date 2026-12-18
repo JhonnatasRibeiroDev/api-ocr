@@ -48,7 +48,8 @@ gpu = [
     "onnxruntime-gpu[cuda,cudnn]==1.23.2",
 ]
 paddle = [
-    "paddleocr==3.3.1",
+    "paddleocr==3.8.0",
+    "paddlex[ocr]==3.8.0",
     "paddlepaddle-gpu",
 ]
 

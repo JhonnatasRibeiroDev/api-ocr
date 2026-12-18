@@ -27,10 +27,15 @@ def recognize_page(
     max_pixels: int,
     deadline: float,
     image_metadata: dict[str, Any] | None = None,
+    binarize: bool | None = None,
 ) -> PageResult:
     """Retorna a página completa apenas quando todas as regiões foram reconhecidas."""
     engine.validate_language(language)
     ref = engine.info()
+    if binarize is None:
+        # PaddleOCR-VL aproveita tons e bordas do scan; outros motores mantêm a entrada
+        # binarizada que já recebiam.
+        binarize = ref.name != "paddle"
     blocks = list(page.blocks)
     for region in page.ocr_regions:
         remaining = deadline - time.monotonic()
@@ -51,7 +56,13 @@ def recognize_page(
         sx = (region[2] - region[0]) / width
         sy = (region[3] - region[1]) / height
         scale_x, scale_y = correction_for_region(region, image_metadata)
-        prepared = prepare_image(image, scale_x=scale_x, scale_y=scale_y, max_pixels=max_pixels)
+        prepared = prepare_image(
+            image,
+            scale_x=scale_x,
+            scale_y=scale_y,
+            max_pixels=max_pixels,
+            binarize=binarize,
+        )
         remaining = deadline - time.monotonic()
         if remaining <= 0:
             raise TimeoutError("OCR deadline exceeded")

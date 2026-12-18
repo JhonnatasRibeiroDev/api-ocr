@@ -3,7 +3,6 @@
 import base64
 import json
 import os
-import shutil
 import sys
 from pathlib import Path
 
@@ -16,38 +15,41 @@ def main() -> None:
     import cv2
     import numpy as np
     import paddle
-    from paddleocr import PaddleOCR
+    from paddleocr import PaddleOCRVL
 
     device = sys.argv[1]
     if device == "gpu" and (
         not paddle.device.is_compiled_with_cuda() or not paddle.device.cuda.device_count()
     ):
         raise RuntimeError("GPU CUDA não disponível para PaddleOCR")
-    root = Path(os.environ.get("PADDLE_MODEL_DIR", "/data/models/paddle"))
-    bundled = Path("/opt/ocr-models/paddle")
-    if bundled.is_dir():
-        root.parent.mkdir(parents=True, exist_ok=True)
-        for name in ("PP-OCRv5_mobile_det_infer", "latin_PP-OCRv5_mobile_rec_infer"):
-            target = root / name
-            if not all(
-                (target / file).is_file()
-                for file in ("inference.json", "inference.pdiparams", "inference.yml")
-            ):
-                shutil.copytree(bundled / name, target, dirs_exist_ok=True)
-    det = root / "PP-OCRv5_mobile_det_infer"
-    rec = root / "latin_PP-OCRv5_mobile_rec_infer"
-    if not all((folder / "inference.json").is_file() for folder in (det, rec)):
-        raise RuntimeError("Modelos PaddleOCR não estão instalados")
-    engine = PaddleOCR(
-        text_detection_model_name="PP-OCRv5_mobile_det",
-        text_detection_model_dir=str(det),
-        text_recognition_model_name="latin_PP-OCRv5_mobile_rec",
-        text_recognition_model_dir=str(rec),
+    model_candidates = (
+        Path(os.environ.get("PADDLE_MODEL_DIR", "/data/models/paddle-vl")),
+        Path("/opt/ocr-models/paddle-vl"),
+    )
+    root = next(
+        (
+            candidate
+            for candidate in model_candidates
+            if (candidate / "PaddleOCR-VL-1.8_infer" / "config.json").is_file()
+            and (candidate / "PP-DocLayoutV4_infer" / "inference.json").is_file()
+        ),
+        model_candidates[0],
+    )
+    vl_model = root / "PaddleOCR-VL-1.8_infer"
+    layout_model = root / "PP-DocLayoutV4_infer"
+    if not (vl_model / "config.json").is_file() or not (
+        layout_model / "inference.json"
+    ).is_file():
+        raise RuntimeError("Modelos PaddleOCR-VL 1.8 não estão instalados")
+    engine = PaddleOCRVL(
+        pipeline_version="v1.8",
+        vl_rec_model_dir=str(vl_model),
+        layout_detection_model_dir=str(layout_model),
         use_doc_orientation_classify=False,
         use_doc_unwarping=False,
-        use_textline_orientation=False,
-        enable_mkldnn=False,
+        use_layout_detection=True,
         device="gpu:0" if device == "gpu" else "cpu",
+        engine="paddle",
     )
     for line in sys.stdin:
         request = json.loads(line)
@@ -55,17 +57,22 @@ def main() -> None:
         raster = cv2.imdecode(np.frombuffer(image, dtype=np.uint8), cv2.IMREAD_COLOR)
         if raster is None:
             raise ValueError("Imagem inválida")
-        sensitive = request.get("sensitive", False)
         result = engine.predict(
             raster,
-            text_det_thresh=0.2 if sensitive else None,
-            text_det_box_thresh=0.4 if sensitive else None,
-        )[0].json["res"]
+            use_layout_deform=True,
+            layout_threshold=float(os.environ.get("PADDLE_VL_LAYOUT_THRESHOLD", "0.7")),
+        )[0].json
+        if "res" in result:
+            result = result["res"]
         lines = [
-            {"text": text, "bbox": [float(x) for x in box], "confidence": float(score)}
-            for text, box, score in zip(
-                result["rec_texts"], result["rec_boxes"], result["rec_scores"], strict=True
-            )
+            {
+                "text": block["block_content"],
+                "bbox": [float(x) for x in block["block_bbox"]],
+                "confidence": None,
+            }
+            for block in result["parsing_res_list"]
+            if block.get("block_content", "").strip()
+            and len(block.get("block_bbox", [])) == 4
         ]
         protocol.write(json.dumps({"lines": lines}, ensure_ascii=True) + "\n")
 

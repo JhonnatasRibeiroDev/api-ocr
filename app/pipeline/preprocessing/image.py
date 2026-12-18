@@ -62,7 +62,12 @@ def _skew_angle(cv2: Any, binary: Any, width: int) -> float:
 
 
 def prepare_image(
-    png: bytes, *, scale_x: float = 1.0, scale_y: float = 1.0, max_pixels: int = 40_000_000
+    png: bytes,
+    *,
+    scale_x: float = 1.0,
+    scale_y: float = 1.0,
+    max_pixels: int = 40_000_000,
+    binarize: bool = True,
 ) -> PreparedImage:
     # Imports locais mantêm OpenCV e NumPy fora do processo HTTP.
     import cv2
@@ -86,6 +91,7 @@ def prepare_image(
     denoised = cv2.medianBlur(source, 3)
     _, binary = cv2.threshold(denoised, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
     angle = _skew_angle(cv2, binary, width)
+    prepared = binary if binarize else source
     if angle:
         matrix = cv2.getRotationMatrix2D((width / 2, height / 2), angle, 1.0)
         cosine, sine = abs(matrix[0, 0]), abs(matrix[0, 1])
@@ -93,11 +99,11 @@ def prepare_image(
         rotated_height = math.ceil(height * cosine + width * sine)
         matrix[0, 2] += (rotated_width - width) / 2
         matrix[1, 2] += (rotated_height - height) / 2
-        binary = cv2.warpAffine(
-            binary,
+        prepared = cv2.warpAffine(
+            prepared,
             matrix,
             (rotated_width, rotated_height),
-            flags=cv2.INTER_NEAREST,
+            flags=cv2.INTER_NEAREST if binarize else cv2.INTER_CUBIC,
             borderValue=(255, 255, 255, 255),
         )
         inverse_matrix = cv2.invertAffineTransform(matrix)
@@ -108,7 +114,7 @@ def prepare_image(
         )
     else:
         inverse = (1.0 / actual_x, 0.0, 0.0, 0.0, 1.0 / actual_y, 0.0)
-    success, encoded = cv2.imencode(".png", binary)
+    success, encoded = cv2.imencode(".png", prepared)
     if not success:
         raise ValueError("Não foi possível codificar a imagem pré-processada")
     return PreparedImage(

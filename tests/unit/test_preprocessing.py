@@ -56,3 +56,14 @@ def test_aspect_correction_respects_pixel_budget() -> None:
     prepared = prepare_image(data.getvalue(), scale_x=3.0, max_pixels=100_000)
     with Image.open(io.BytesIO(prepared.png)) as output:
         assert output.size == (300, 200)
+
+
+def test_grayscale_path_preserves_scan_tones_for_recognition() -> None:
+    image = Image.new("L", (100, 80), 255)
+    ImageDraw.Draw(image).line((10, 40, 90, 40), fill=128, width=2)
+    data = io.BytesIO()
+    image.save(data, format="PNG")
+
+    prepared = prepare_image(data.getvalue(), binarize=False)
+    with Image.open(io.BytesIO(prepared.png)) as output:
+        assert 128 in set(output.get_flattened_data())

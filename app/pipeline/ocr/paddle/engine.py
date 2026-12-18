@@ -13,13 +13,14 @@ def available() -> bool:
     """Verifica instalação e modelos sem carregar a biblioteca nem inicializar CUDA."""
     if importlib.util.find_spec("paddle") is None or importlib.util.find_spec("paddleocr") is None:
         return False
-    root = Path(os.environ.get("PADDLE_MODEL_DIR", "/data/models/paddle"))
-    bundled = Path("/opt/ocr-models/paddle")
+    root = Path(os.environ.get("PADDLE_MODEL_DIR", "/data/models/paddle-vl"))
+    bundled = Path("/opt/ocr-models/paddle-vl")
     return any(
-        all(
-            (candidate / model / filename).is_file()
-            for model in ("PP-OCRv5_mobile_det_infer", "latin_PP-OCRv5_mobile_rec_infer")
-            for filename in ("inference.json", "inference.pdiparams", "inference.yml")
+        (candidate / "PaddleOCR-VL-1.8_infer" / "config.json").is_file()
+        and (candidate / "PaddleOCR-VL-1.8_infer" / "model.safetensors").is_file()
+        and all(
+            (candidate / "PP-DocLayoutV4_infer" / filename).is_file()
+            for filename in ("inference.json", "inference.pdiparams")
         )
         for candidate in (root, bundled)
     )
@@ -30,4 +31,6 @@ class PaddleEngine(RapidEngine):
         super().__init__(device, script=Path(__file__).with_name("child.py"))
 
     def info(self) -> EngineRef:
-        return EngineRef(name="paddle", version=importlib.metadata.version("paddleocr"))
+        return EngineRef(
+            name="paddle", version=f"{importlib.metadata.version('paddleocr')} / VL 1.8"
+        )
