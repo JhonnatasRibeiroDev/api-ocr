@@ -39,13 +39,13 @@ dev = [
     "markdown-it-py>=3",
 ]
 ocr = [
-    "onnxruntime-gpu==1.23.2",
+    "onnxruntime-gpu==1.32.0",
     "opencv-python-headless==4.10.0.84",
     "rapidocr==3.10.1",
 ]
 
 gpu = [
-    "onnxruntime-gpu[cuda,cudnn]==1.23.2",
+    "onnxruntime-gpu[cuda,cudnn]==1.32.0",
 ]
 paddle = [
     "paddleocr==3.8.0",
